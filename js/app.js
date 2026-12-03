@@ -4,8 +4,8 @@
 (function () {
   "use strict";
 
-  var TOTAL_SECONDS = 18 * 60; // 18 minutos
-  var HINT_PENALTY = 90; // -1:30 por pista
+  var TOTAL_SECONDS = 18 * 60;
+  var HINT_PENALTY = 90;
   var MAX_HINTS = 4;
 
   var HINTS = [
@@ -49,10 +49,8 @@
 
   function updateTimerUI() {
     var t = formatTime(Math.max(0, timeLeft));
-    var el1 = $("timer");
-    var el2 = $("timer2");
-    if (el1) el1.textContent = t;
-    if (el2) el2.textContent = t;
+    if ($("timer")) $("timer").textContent = t;
+    if ($("timer2")) $("timer2").textContent = t;
     var pill = $("timer-pill");
     if (pill) {
       pill.classList.toggle("timer-low", timeLeft <= 120);
@@ -61,13 +59,10 @@
   }
 
   function setAttempts() {
-    var a1 = $("attempts");
-    var a2 = $("attempts2");
-    if (a1) a1.textContent = String(attempts);
-    if (a2) a2.textContent = String(attempts);
+    if ($("attempts")) $("attempts").textContent = String(attempts);
+    if ($("attempts2")) $("attempts2").textContent = String(attempts);
   }
 
-  /* ----- Screens: class based, no reliance on hidden alone ----- */
   function showScreen(id) {
     var screens = document.querySelectorAll(".screen");
     for (var i = 0; i < screens.length; i++) {
@@ -90,13 +85,11 @@
   function closeModal(id) {
     var m = $(id);
     if (m) m.classList.remove("open");
-    if (id === "modal-result") {
-      var c = $("modal-content");
-      if (c) c.classList.remove("win", "lose");
+    if (id === "modal-result" && $("modal-content")) {
+      $("modal-content").classList.remove("win", "lose");
     }
   }
 
-  /* ----- Timer ----- */
   function startTimer() {
     if (timerStarted || gameWon || gameOver) return;
     timerStarted = true;
@@ -131,7 +124,6 @@
     openModal("modal-timeout");
   }
 
-  /* ----- FX ----- */
   function spawnForestParticles() {
     var layer = $("forest-particles");
     if (!layer) return;
@@ -193,12 +185,9 @@
     var layer = $("fx-layer");
     if (!layer) return;
     layer.innerHTML = "";
-    layer.classList.add("explosion-active");
-
     var boom = document.createElement("div");
     boom.className = "explosion-core";
     layer.appendChild(boom);
-
     for (var i = 0; i < 28; i++) {
       var shard = document.createElement("span");
       shard.className = "explosion-shard";
@@ -209,26 +198,21 @@
       shard.style.background = i % 3 === 0 ? "#ef4444" : i % 3 === 1 ? "#f59e0b" : "#fca5a5";
       layer.appendChild(shard);
     }
-
     setTimeout(function () {
-      layer.classList.remove("explosion-active");
       layer.innerHTML = "";
     }, 1600);
   }
 
-  /* ----- Forest ----- */
   function renderForest() {
     var stage = $("forest-stage");
     if (!stage) return;
     stage.innerHTML = "";
     spawnForestParticles();
-
     if (typeof FOREST === "undefined" || !FOREST.domains) {
       stage.innerHTML =
         "<p style='color:#f88;padding:20px;text-align:center;'>Error cargando data.js</p>";
       return;
     }
-
     FOREST.domains.forEach(function (dom) {
       var card = document.createElement("div");
       card.className = "tree-card" + (dom.isRoot ? " root" : "");
@@ -245,33 +229,22 @@
       card.onclick = function () {
         openDomain(dom);
       };
-      card.onkeydown = function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openDomain(dom);
-        }
-      };
       stage.appendChild(card);
     });
   }
 
-  /* ----- Domain ----- */
   function openDomain(dom) {
     if (gameOver) return;
     currentDomain = dom;
     currentOuId = dom.ous && dom.ous[0] ? dom.ous[0].id : null;
     selectedObject = null;
     showScreen("screen-domain");
-
-    var title = $("domain-title");
-    if (title) title.textContent = dom.name;
-
+    if ($("domain-title")) $("domain-title").textContent = dom.name;
     var infoEl = $("domain-info");
     if (infoEl && dom.info) {
       var info = dom.info;
       infoEl.innerHTML =
-        '<div class="domain-info-block">' +
-        "<p><strong>Rol</strong><br>" +
+        '<div class="domain-info-block"><p><strong>Rol</strong><br>' +
         (info.role || "") +
         "</p><p><strong>Nivel funcional</strong><br>" +
         (info.functionalLevel || "") +
@@ -281,7 +254,6 @@
         (info.note || "") +
         "</p></div>";
     }
-
     var ouList = $("ou-list");
     if (ouList) {
       ouList.innerHTML = "";
@@ -302,7 +274,6 @@
         ouList.appendChild(btn);
       });
     }
-
     renderObjects();
     clearDetail();
   }
@@ -320,16 +291,10 @@
     var grid = $("objects-grid");
     if (!grid) return;
     grid.innerHTML = "";
-    var titleEl = $("objects-title");
-    var countEl = $("objects-count");
-    if (!ou) {
-      if (titleEl) titleEl.textContent = "Objetos";
-      if (countEl) countEl.textContent = "0";
-      return;
-    }
-    if (titleEl) titleEl.textContent = ou.name;
-    if (countEl) countEl.textContent = (ou.objects ? ou.objects.length : 0) + " objetos";
-
+    if ($("objects-title")) $("objects-title").textContent = ou ? ou.name : "Objetos";
+    if ($("objects-count"))
+      $("objects-count").textContent = ou && ou.objects ? ou.objects.length + " objetos" : "0";
+    if (!ou) return;
     (ou.objects || []).forEach(function (obj, idx) {
       var card = document.createElement("div");
       card.className = "object-card";
@@ -345,9 +310,7 @@
           "</span> <span>" +
           (obj.groupType || "") +
           "</span>";
-      } else if (obj.kind === "note") {
-        meta = "<span>Nota técnica</span>";
-      }
+      } else if (obj.kind === "note") meta = "<span>Nota técnica</span>";
       card.innerHTML =
         '<div class="oc-icon">' +
         icon +
@@ -364,15 +327,12 @@
   }
 
   function clearDetail() {
-    var empty = $("detail-empty");
-    var body = $("detail-body");
-    var actions = $("detail-actions");
-    if (empty) empty.hidden = false;
-    if (body) {
-      body.hidden = true;
-      body.innerHTML = "";
+    if ($("detail-empty")) $("detail-empty").hidden = false;
+    if ($("detail-body")) {
+      $("detail-body").hidden = true;
+      $("detail-body").innerHTML = "";
     }
-    if (actions) actions.hidden = true;
+    if ($("detail-actions")) $("detail-actions").hidden = true;
     var sel = document.querySelectorAll(".object-card.selected");
     for (var i = 0; i < sel.length; i++) sel[i].classList.remove("selected");
   }
@@ -383,14 +343,9 @@
     var sel = document.querySelectorAll(".object-card.selected");
     for (var i = 0; i < sel.length; i++) sel[i].classList.remove("selected");
     if (cardEl) cardEl.classList.add("selected");
-
-    var empty = $("detail-empty");
-    var body = $("detail-body");
-    var actions = $("detail-actions");
-    if (empty) empty.hidden = true;
-    if (body) body.hidden = false;
-    if (actions) actions.hidden = gameWon || gameOver;
-
+    if ($("detail-empty")) $("detail-empty").hidden = true;
+    if ($("detail-body")) $("detail-body").hidden = false;
+    if ($("detail-actions")) $("detail-actions").hidden = gameWon || gameOver;
     var html = "";
     if (obj.kind === "group") {
       html += "<h3>" + obj.name + "</h3>";
@@ -425,91 +380,63 @@
         html += "</ul>";
       }
     } else {
-      html += "<h3>" + obj.name + "</h3>";
-      html += '<div class="detail-type">Nota técnica</div>';
+      html += "<h3>" + obj.name + "</h3><div class="detail-type">Nota técnica</div>";
       html += '<p class="detail-desc">' + (obj.description || "") + "</p>";
     }
-    if (body) body.innerHTML = html;
+    if ($("detail-body")) $("detail-body").innerHTML = html;
   }
 
-  /* ----- Hints ----- */
   function giveHint() {
     if (gameWon || gameOver) return;
     if (hintsUsed >= MAX_HINTS) {
       $("result-title").textContent = "Sin más pistas";
       $("result-body").innerHTML =
-        "<p style='text-align:center;color:var(--text-muted);'>Ya has usado todas las pistas disponibles.</p>";
+        "<p style='text-align:center;color:#8fa3b8;'>Ya has usado todas las pistas.</p>";
       openModal("modal-result");
       return;
     }
-
     var text = HINTS[hintsUsed];
     hintsUsed++;
     timeLeft = Math.max(0, timeLeft - HINT_PENALTY);
     updateTimerUI();
-
     if (timeLeft <= 0) {
       onTimeUp();
       return;
     }
-
     $("result-title").textContent = "Pista " + hintsUsed + "/" + MAX_HINTS;
     $("result-body").innerHTML =
-      '<div class="hint-box">' +
-      "<p>" +
+      '<div class="hint-box"><p>' +
       text +
-      "</p>" +
-      '<p class="hint-penalty">⏱ −1:30 de tiempo</p>' +
-      "</div>";
+      '</p><p class="hint-penalty">⏱ −1:30 de tiempo</p></div>';
     openModal("modal-result");
   }
 
-  /* ----- Mark ----- */
   function markError() {
     if (!selectedObject || gameWon || gameOver) return;
-
     attempts++;
     setAttempts();
-
     var errorId = typeof ERROR_ID !== "undefined" ? ERROR_ID : "g-gg-soporte-central";
-    var body = $("result-body");
-    var title = $("result-title");
-
     if (selectedObject.id === errorId) {
       gameWon = true;
       stopTimer();
-      var actions = $("detail-actions");
-      if (actions) actions.hidden = true;
-      if (title) title.textContent = "¡Correcto!";
-      if (body) {
-        body.innerHTML =
-          '<div class="result-success">' +
-          '<div class="big-icon">🎉</div><h4>Has encontrado el error</h4>' +
-          "<p><strong>" +
-          selectedObject.name +
-          "</strong> es un grupo <em>Global</em> con un miembro de otro dominio.</p>" +
-          '<p style="margin-top:12px;">' +
-          (selectedObject.errorExplain ||
-            "Un grupo Global solo puede contener usuarios y grupos del mismo dominio.") +
-          "</p>" +
-          '<p style="margin-top:14px;color:var(--text-muted);">Intentos: <strong>' +
-          attempts +
-          "</strong> · Pistas: <strong>" +
-          hintsUsed +
-          "</strong> · Tiempo restante: <strong>" +
-          formatTime(timeLeft) +
-          "</strong></p></div>";
-      }
+      if ($("detail-actions")) $("detail-actions").hidden = true;
+      $("result-title").textContent = "¡Correcto!";
+      $("result-body").innerHTML =
+        '<div class="result-success"><div class="big-icon">🎉</div><h4>Has encontrado el error</h4>' +
+        "<p><strong>" +
+        selectedObject.name +
+        "</strong> es un grupo <em>Global</em> con un miembro de otro dominio.</p>" +
+        '<p style="margin-top:12px;">' +
+        (selectedObject.errorExplain ||
+          "Un grupo Global solo puede contener usuarios y grupos del mismo dominio.") +
+        "</p></div>";
       openModal("modal-result");
       playWinFX();
     } else {
-      if (title) title.textContent = "No es ese";
-      if (body) {
-        body.innerHTML =
-          '<div class="result-fail">' +
-          '<div class="big-icon">⚠️</div><h4>Esa no es la configuración incorrecta</h4>' +
-          "<p>Sigue investigando. El tiempo sigue corriendo.</p></div>";
-      }
+      $("result-title").textContent = "No es ese";
+      $("result-body").innerHTML =
+        '<div class="result-fail"><div class="big-icon">⚠️</div><h4>Esa no es la configuración incorrecta</h4>' +
+        "<p>Sigue investigando. El tiempo sigue corriendo.</p></div>";
       openModal("modal-result");
       playLoseFX();
     }
@@ -532,81 +459,73 @@
     showScreen("screen-intro");
   }
 
-  /* ----- Init ----- */
+  function onMissionStart() {
+    showScreen("screen-map");
+    renderForest();
+    startTimer();
+  }
+
+  window.ExpedicionAD = {
+    onMissionStart: onMissionStart,
+    openBriefing: function () {
+      openModal("modal-brief");
+    }
+  };
+
   function init() {
-    // Forzar estado inicial de pantallas
     showScreen("screen-intro");
     updateTimerUI();
     setAttempts();
 
     var btnStart = $("btn-start");
     if (btnStart) {
-      btnStart.onclick = function (e) {
+      btnStart.addEventListener("click", function (e) {
         e.preventDefault();
-        e.stopPropagation();
         openModal("modal-brief");
-      };
+      });
     }
 
     var btnBriefGo = $("btn-brief-go");
     if (btnBriefGo) {
-      btnBriefGo.onclick = function (e) {
+      btnBriefGo.addEventListener("click", function (e) {
         e.preventDefault();
         closeModal("modal-brief");
-        showScreen("screen-map");
-        renderForest();
-        startTimer();
-      };
+        onMissionStart();
+      });
     }
 
-    var btnBackIntro = $("btn-back-intro");
-    if (btnBackIntro) {
-      btnBackIntro.onclick = function () {
+    if ($("btn-back-intro")) {
+      $("btn-back-intro").onclick = function () {
         if (!gameWon && !gameOver && timerStarted) {
-          if (!confirm("¿Salir? Se perderá el progreso y el tiempo.")) return;
+          if (!confirm("¿Salir? Se perderá el progreso.")) return;
         }
         resetGame();
       };
     }
-
-    var btnBackMap = $("btn-back-map");
-    if (btnBackMap) {
-      btnBackMap.onclick = function () {
+    if ($("btn-back-map")) {
+      $("btn-back-map").onclick = function () {
         currentDomain = null;
         selectedObject = null;
         showScreen("screen-map");
       };
     }
-
-    var btnMark = $("btn-mark");
-    if (btnMark) {
-      btnMark.onclick = function (e) {
+    if ($("btn-mark")) {
+      $("btn-mark").onclick = function (e) {
         e.preventDefault();
         markError();
       };
     }
-
-    var btnHint = $("btn-hint");
-    var btnHint2 = $("btn-hint2");
-    if (btnHint) btnHint.onclick = giveHint;
-    if (btnHint2) btnHint2.onclick = giveHint;
-
-    var btnRetry = $("btn-retry");
-    if (btnRetry) btnRetry.onclick = resetGame;
+    if ($("btn-hint")) $("btn-hint").onclick = giveHint;
+    if ($("btn-hint2")) $("btn-hint2").onclick = giveHint;
+    if ($("btn-retry")) $("btn-retry").onclick = resetGame;
 
     document.querySelectorAll("[data-close-result]").forEach(function (el) {
       el.onclick = function () {
         closeModal("modal-result");
       };
     });
-    document.querySelectorAll("[data-close-brief]").forEach(function (el) {
-      el.onclick = function () {
-        /* no cerrar briefing sin aceptar */
-      };
-    });
 
-    // Debug helper in console
-    console.log("[Expedición AD] listo. Pantalla intro activa.");
+    console.log("[Expedición AD] listo");
   }
 
   if (document.readyState === "loading") {
