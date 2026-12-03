@@ -1,44 +1,50 @@
-# Bosque AD - Minijuego SOR
+# Expedición AD — El error en el bosque
 
-Minijuego educativo para la asignatura **Sistemas Operativos en Red (SOR)** de SMR.
+Minijuego / reto para la asignatura **Sistemas Operativos en Red (SOR)** de SMR.
+Unidad 2: Gestión de dominios en redes Windows (Directorios Activos, bosques, árboles, dominios, grupos, UO, controladores).
 
-## Objetivo del juego
+## Idea del reto
 
-Explora un bosque de Active Directory (bastante amplio) y **encuentra el grupo que está mal configurado**.
+Los compañeros exploran un **bosque visual** de Active Directory. Cada dominio es un árbol en el mapa. Al entrar ven Unidades Organizativas, grupos y notas técnicas.
 
-Hay **un único grupo incorrecto**. El resto de la estructura es válida según las reglas de ámbito de grupos de Active Directory.
+Hay **una sola configuración incorrecta**. El resto es correcto a propósito (incluidas cosas que suenan dudosas pero son válidas).
 
-### Reglas que debes recordar (resumen rápido)
-
-| Tipo de grupo       | Puede contener miembros de...                          | Se puede usar en...          |
-|---------------------|--------------------------------------------------------|------------------------------|
-| **Global**          | Solo del mismo dominio                                 | Cualquier dominio del bosque |
-| **Universal**       | Cualquier dominio del bosque                           | Cualquier dominio del bosque |
-| **Domain Local**    | Cualquier dominio del bosque                           | Solo en su propio dominio    |
-
-También hay reglas de anidamiento entre tipos de grupos.
+- No hay pistas que digan dónde está el error.
+- No se muestran las reglas de ámbito.
+- Hay que haber atendido en clase (y/o estudiado las prácticas 2 y 3) para detectarlo.
 
 ## Cómo jugar
 
-1. Abre `index.html` en el navegador (o usa GitHub Pages cuando esté activado).
-2. Explora el bosque expandiendo dominios y Unidades Organizativas.
-3. Inspecciona las propiedades de los grupos (ámbito, tipo, miembros).
-4. Cuando creas haber encontrado el grupo incorrecto, selecciónalo y pulsa **"Acusar este grupo"**.
-5. El juego te dirá si acertaste o no (y te dará pistas si fallas varias veces).
+1. Abre `index.html` en el navegador.
+2. Entra en el bosque.
+3. Haz clic en los árboles (dominios).
+4. Revisa UOs, grupos y notas.
+5. Cuando creas haber encontrado el error, márcalo.
 
-## Estructura del proyecto
+Cada intento fallido cuenta. No hay ayuda automática.
+
+## Estructura
 
 ```
 bosque-ad-minijuego/
-├── index.html          # Página principal
-├── css/
-│   └── style.css      # Estilos
-├── js/
-│   ├── data.js        # Datos del bosque (dominios, UOs, grupos)
-│   └── app.js         # Lógica del juego
+├── index.html
+├── css/style.css
+├── js/data.js      # Bosque + el error oculto
+├── js/app.js       # Lógica de exploración
 └── README.md
 ```
 
-## Autor
+## Para quién prepara el reto
 
-Proyecto de prácticas - UD2 Gestión de dominios en redes Windows
+Diseñado para **pillar** a quien no domina:
+
+- Ámbito de grupos (Global / Universal / Domain Local)
+- Qué puede contener cada tipo de grupo
+- Diferencia bosque / árbol / dominio
+- UO vs grupo
+- Controlador de dominio adicional vs dominio nuevo
+- Papel del DNS al promover un DC
+
+## Repo
+
+https://github.com/Dario-cryptoduro/bosque-ad-minijuego
