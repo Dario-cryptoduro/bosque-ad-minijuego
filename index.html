@@ -12,10 +12,10 @@
 <body>
   <div class="app">
 
-    <!-- Intro / Mission screen -->
-    <section id="screen-intro" class="screen screen-intro">
-      <div class="intro-card">
-        <div class="intro-icon">🌲</div>
+    <!-- Intro -->
+    <section id="screen-intro" class="screen screen-intro is-active">
+      <div class="intro-card anim-in">
+        <div class="intro-icon float-soft">🌲</div>
         <h1>Expedición AD</h1>
         <p class="intro-lead">Hay un error grave en la estructura del bosque.<br>Solo quien domina la unidad lo encontrará.</p>
         <div class="intro-mission">
@@ -24,12 +24,12 @@
           <p>Entre toda la información hay <strong>una única afirmación o configuración falsa</strong>. El resto es correcto.</p>
           <p>Cuando la encuentres, márcala. No hay pistas. No hay reglas visibles. Solo tus conocimientos.</p>
         </div>
-        <button id="btn-start" class="btn btn-primary btn-lg">Entrar en el bosque</button>
+        <button id="btn-start" class="btn btn-primary btn-lg pulse-soft">Entrar en el bosque</button>
         <p class="intro-meta">SOR · SMR · UD2 — Gestión de dominios</p>
       </div>
     </section>
 
-    <!-- Forest map screen -->
+    <!-- Forest map -->
     <section id="screen-map" class="screen screen-map" hidden>
       <header class="topbar">
         <div class="topbar-left">
@@ -43,18 +43,14 @@
 
       <div class="forest-viewport">
         <div class="forest-sky"></div>
+        <div class="forest-particles" id="forest-particles" aria-hidden="true"></div>
         <div class="forest-ground"></div>
-
-        <!-- Visual trees = domains / trees -->
-        <div class="forest-stage" id="forest-stage">
-          <!-- rendered by JS -->
-        </div>
-
+        <div class="forest-stage" id="forest-stage"></div>
         <p class="forest-hint">Haz clic en un árbol para inspeccionar ese dominio</p>
       </div>
     </section>
 
-    <!-- Domain interior screen -->
+    <!-- Domain interior -->
     <section id="screen-domain" class="screen screen-domain" hidden>
       <header class="topbar">
         <div class="topbar-left">
@@ -103,17 +99,20 @@
     <!-- Result modal -->
     <div class="modal" id="modal-result">
       <div class="modal-backdrop"></div>
-      <div class="modal-content">
+      <div class="modal-content" id="modal-content">
         <div class="modal-header">
           <h3 id="result-title">Resultado</h3>
-          <button class="modal-close" data-close>&times;</button>
+          <button class="modal-close" data-close type="button">&times;</button>
         </div>
         <div class="modal-body" id="result-body"></div>
         <div class="modal-footer">
-          <button class="btn btn-primary" data-close>Continuar</button>
+          <button class="btn btn-primary" data-close type="button">Continuar</button>
         </div>
       </div>
     </div>
+
+    <!-- Fullscreen FX (win / lose) -->
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
 
   </div>
 
