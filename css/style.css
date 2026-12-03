@@ -41,11 +41,18 @@ body {
 /* ---------- Screens ---------- */
 .screen {
   min-height: 100vh;
-  display: flex;
+  display: none;
   flex-direction: column;
 }
 
-.screen[hidden] { display: none !important; }
+.screen.is-active,
+.screen:not([hidden]) {
+  display: flex;
+}
+
+.screen[hidden] {
+  display: none !important;
+}
 
 /* ---------- Intro ---------- */
 .screen-intro {
