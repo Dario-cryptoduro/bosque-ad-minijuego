@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bosque AD - Encuentra el grupo incorrecto</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">🌲</span>
+          <div>
+            <h1>Bosque AD</h1>
+            <p class="subtitle">Encuentra el grupo mal configurado</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Intentos</span>
+            <span class="stat-value" id="attempts">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Pistas</span>
+            <span class="stat-value" id="hints-used">0/3</span>
+          </div>
+        </div>
+        <button id="btn-hint" class="btn btn-secondary" title="Pedir una pista">
+          💡 Pista
+        </button>
+        <button id="btn-rules" class="btn btn-ghost">Reglas</button>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- Left panel: Forest tree -->
+      <aside class="panel panel-left">
+        <div class="panel-header">
+          <h2>Estructura del bosque</h2>
+          <span class="badge" id="domain-count">0 dominios</span>
+        </div>
+        <div class="tree-container" id="tree"></div>
+      </aside>
+
+      <!-- Right panel: Details -->
+      <section class="panel panel-right">
+        <div class="panel-header">
+          <h2 id="detail-title">Selecciona un objeto</h2>
+        </div>
+        <div class="detail-content" id="detail-content">
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <p>Haz clic en un dominio, Unidad Organizativa o grupo<br>para ver sus detalles.</p>
+          </div>
+        </div>
+
+        <div class="action-bar" id="action-bar" style="display:none;">
+          <button id="btn-accuse" class="btn btn-danger">
+            🚨 Acusar este grupo
+          </button>
+          <p class="action-hint">Solo puedes acusar grupos. Elige con cuidado.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>SOR · SMR · UD2 Gestión de dominios</span>
+      <span id="selected-path"></span>
+    </footer>
+  </div>
+
+  <!-- Modal: Rules -->
+  <div class="modal" id="modal-rules">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Reglas de ámbito de grupos en Active Directory</h3>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th>Ámbito</th>
+              <th>Puede contener</th>
+              <th>Se puede usar en</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Global</strong></td>
+              <td>Usuarios y grupos <em>del mismo dominio</em></td>
+              <td>Cualquier dominio del bosque</td>
+            </tr>
+            <tr>
+              <td><strong>Universal</strong></td>
+              <td>Usuarios y grupos de <em>cualquier dominio</em> del bosque</td>
+              <td>Cualquier dominio del bosque</td>
+            </tr>
+            <tr>
+              <td><strong>Domain Local</strong></td>
+              <td>Usuarios y grupos de <em>cualquier dominio</em> del bosque</td>
+              <td><em>Solo</em> en su propio dominio</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4>Anidamiento permitido (resumen)</h4>
+        <ul class="rules-list">
+          <li><strong>Global</strong> → puede anidar otros Global del mismo dominio y Universal.</li>
+          <li><strong>Universal</strong> → puede anidar Global y Universal de cualquier dominio.</li>
+          <li><strong>Domain Local</strong> → puede anidar Global, Universal y Domain Local del mismo dominio.</li>
+        </ul>
+
+        <p class="note">
+          <strong>Objetivo:</strong> Hay <em>un solo grupo</em> que incumple alguna de estas reglas.
+          El resto de la estructura es correcta.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Result -->
+  <div class="modal" id="modal-result">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-result">
+      <div class="modal-header">
+        <h3 id="result-title">Resultado</h3>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body" id="result-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close id="btn-continue">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
