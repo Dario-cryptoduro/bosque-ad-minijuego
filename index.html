@@ -4,26 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Expedición AD — El error en el bosque</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=4" />
+  <style>
+    /* Fallback mínimo si no carga style.css */
+    body { margin:0; font-family: system-ui, sans-serif; background:#0c1218; color:#e8eef4; }
+    .screen { display:none; min-height:100vh; flex-direction:column; }
+    .screen.is-active { display:flex !important; }
+    #screen-intro.is-active { align-items:center; justify-content:center; }
+    .intro-card { background:#15202b; border:1px solid #2a3a4d; border-radius:16px; padding:36px; max-width:440px; text-align:center; }
+    .btn { border:none; border-radius:9px; padding:12px 24px; cursor:pointer; font-size:1rem; font-weight:600; }
+    .btn-primary { background:#3b82f6; color:#fff; }
+    .modal { display:none; position:fixed; inset:0; z-index:200; align-items:center; justify-content:center; padding:20px; }
+    .modal.open { display:flex !important; }
+    .modal-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.7); }
+    .modal-content { position:relative; background:#15202b; border:1px solid #2a3a4d; border-radius:16px; max-width:460px; width:100%; }
+    .modal-header, .modal-body, .modal-footer { padding:16px 20px; }
+    .modal-header { border-bottom:1px solid #2a3a4d; }
+    .modal-footer { border-top:1px solid #2a3a4d; text-align:right; }
+  </style>
 </head>
 <body>
   <div class="app" id="app">
 
-    <!-- INTRO -->
     <section id="screen-intro" class="screen is-active">
-      <div class="intro-card anim-in">
-        <div class="intro-icon float-soft">🌲</div>
+      <div class="intro-card">
+        <div style="font-size:2.5rem;margin-bottom:8px;">🌲</div>
         <h1>Expedición AD</h1>
-        <p class="intro-lead">Hay un error grave en la estructura del bosque.<br>Solo quien domina la unidad lo encontrará.</p>
-        <button type="button" id="btn-start" class="btn btn-primary btn-lg pulse-soft">Entrar en el bosque</button>
-        <p class="intro-meta">SOR · SMR · UD2 — Gestión de dominios</p>
+        <p style="color:#8fa3b8;margin:12px 0 24px;">Hay un error grave en la estructura del bosque.<br>Solo quien domina la unidad lo encontrará.</p>
+        <button type="button" id="btn-start" class="btn btn-primary" onclick="window.openBriefing()">Entrar en el bosque</button>
+        <p style="margin-top:18px;font-size:0.75rem;color:#8fa3b8;">SOR · SMR · UD2</p>
       </div>
     </section>
 
-    <!-- MAP -->
     <section id="screen-map" class="screen">
       <header class="topbar">
         <div class="topbar-left">
@@ -31,7 +43,7 @@
           <h1 class="topbar-title">Bosque <span class="mono">empresa.local</span></h1>
         </div>
         <div class="topbar-right">
-          <span class="timer-pill" id="timer-pill" title="Tiempo restante">⏱ <strong id="timer">18:00</strong></span>
+          <span class="timer-pill" id="timer-pill">⏱ <strong id="timer">18:00</strong></span>
           <button type="button" id="btn-hint" class="btn btn-secondary btn-sm">💡 Pista</button>
           <span class="attempts-pill">Intentos: <strong id="attempts">0</strong></span>
         </div>
@@ -45,7 +57,6 @@
       </div>
     </section>
 
-    <!-- DOMAIN -->
     <section id="screen-domain" class="screen">
       <header class="topbar">
         <div class="topbar-left">
@@ -84,37 +95,32 @@
           <div class="detail-body" id="detail-body" hidden></div>
           <div class="detail-actions" id="detail-actions" hidden>
             <button type="button" id="btn-mark" class="btn btn-danger">Marcar como error</button>
-            <p class="action-note">Solo marca si estás seguro. Cada intento cuenta.</p>
+            <p class="action-note">Solo marca si estás seguro.</p>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- BRIEFING POPUP (antes de jugar) -->
     <div class="modal" id="modal-brief">
-      <div class="modal-backdrop" data-close-brief></div>
-      <div class="modal-content anim-in">
-        <div class="modal-header">
-          <h3>Briefing de la misión</h3>
-        </div>
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header"><h3>Briefing de la misión</h3></div>
         <div class="modal-body">
-          <p class="brief-text">Vas a explorar un bosque de Active Directory con varios dominios, unidades organizativas y grupos.</p>
-          <ul class="brief-list">
-            <li>Hay <strong>un único error</strong> de configuración o una afirmación incorrecta.</li>
-            <li>El resto de la información es correcta.</li>
-            <li>Dispondrás de <strong>18 minutos</strong>.</li>
-            <li>Puedes pedir pistas: cada pista <strong>resta tiempo</strong>.</li>
-            <li>Sin pistas automáticas ni reglas en pantalla: solo lo que sepas de la unidad.</li>
+          <p>Vas a explorar un bosque de Active Directory con varios dominios, UOs y grupos.</p>
+          <ul style="margin:12px 0 12px 18px;color:#8fa3b8;">
+            <li>Hay <strong style="color:#e8eef4;">un único error</strong>.</li>
+            <li>El resto es correcto.</li>
+            <li><strong style="color:#e8eef4;">18 minutos</strong> de tiempo.</li>
+            <li>Las pistas <strong style="color:#e8eef4;">restan tiempo</strong>.</li>
           </ul>
-          <p class="brief-note">Cuando creas haberlo encontrado, márcalo. Si el tiempo llega a cero… el bosque no perdonará.</p>
+          <p style="font-size:0.85rem;color:#8fa3b8;">Si el tiempo llega a cero, el bosque colapsa.</p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-primary" id="btn-brief-go">Entendido, empezar</button>
+          <button type="button" class="btn btn-primary" id="btn-brief-go" onclick="window.startMission()">Entendido, empezar</button>
         </div>
       </div>
     </div>
 
-    <!-- RESULT / HINT MODAL -->
     <div class="modal" id="modal-result">
       <div class="modal-backdrop" data-close-result></div>
       <div class="modal-content" id="modal-content">
@@ -129,14 +135,13 @@
       </div>
     </div>
 
-    <!-- TIME UP / EXPLOSION -->
     <div class="modal" id="modal-timeout">
       <div class="modal-backdrop"></div>
       <div class="modal-content lose">
         <div class="modal-body" style="text-align:center;padding:32px 24px;">
-          <div class="big-icon explode-icon">💥</div>
-          <h3 style="color:var(--danger);margin:12px 0 8px;">Tiempo agotado</h3>
-          <p style="color:var(--text-muted);">El bosque ha colapsado. No has encontrado el error a tiempo.</p>
+          <div style="font-size:3rem;">💥</div>
+          <h3 style="color:#ef4444;margin:12px 0 8px;">Tiempo agotado</h3>
+          <p style="color:#8fa3b8;">El bosque ha colapsado.</p>
           <button type="button" class="btn btn-primary" id="btn-retry" style="margin-top:20px;">Reintentar misión</button>
         </div>
       </div>
@@ -145,7 +150,31 @@
     <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Bootstrap inline: funciona aunque app.js no cargue -->
+  <script>
+    window.openBriefing = function () {
+      var m = document.getElementById('modal-brief');
+      if (m) m.classList.add('open');
+    };
+    window.startMission = function () {
+      var brief = document.getElementById('modal-brief');
+      if (brief) brief.classList.remove('open');
+      var intro = document.getElementById('screen-intro');
+      var map = document.getElementById('screen-map');
+      if (intro) { intro.classList.remove('is-active'); intro.style.display = 'none'; }
+      if (map) { map.classList.add('is-active'); map.style.display = 'flex'; }
+      // Si app.js cargó, usa su API
+      if (window.ExpedicionAD && typeof window.ExpedicionAD.onMissionStart === 'function') {
+        window.ExpedicionAD.onMissionStart();
+      } else {
+        var stage = document.getElementById('forest-stage');
+        if (stage && !stage.children.length) {
+          stage.innerHTML = '<p style="color:#f88;padding:24px;text-align:center;">No se cargó js/app.js o js/data.js.<br>Abre la carpeta completa del proyecto (no solo el HTML) o usa Live Server.</p>';
+        }
+      }
+    };
+  </script>
+  <script src="js/data.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
