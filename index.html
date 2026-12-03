@@ -6,8 +6,9 @@
 <title>Expedicion AD</title>
 <style>
 :root{--bg:#0c1218;--panel:#15202b;--card:#1c2a38;--border:#2a3a4d;--text:#e8eef4;--muted:#8fa3b8;--accent:#3b82f6;--danger:#ef4444;--success:#22c55e;--warn:#f59e0b}
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-.screen{display:none;min-height:100vh;flex-direction:column}.screen.on{display:flex}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-top:28px}
+.credit{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;padding:6px 10px;font-size:.72rem;letter-spacing:.04em;color:var(--muted);background:rgba(12,18,24,.9);border-bottom:1px solid var(--border);pointer-events:none}
+.screen{display:none;min-height:calc(100vh - 28px);flex-direction:column}.screen.on{display:flex}
 #screen-intro{align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#1a3a2a 0%,transparent 55%),linear-gradient(180deg,#0a1628,var(--bg))}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:36px;max-width:480px;text-align:center;width:100%}
 .card h1{font-size:1.8rem;margin:8px 0}.card p{color:var(--muted);margin:8px 0 20px;line-height:1.5}
@@ -53,6 +54,7 @@
 </style>
 </head>
 <body>
+<div class="credit">Made by dariuki rikuki rikuki</div>
 <section id="screen-intro" class="screen on">
   <div class="card">
     <div style="font-size:2.5rem">&#127794;</div>
