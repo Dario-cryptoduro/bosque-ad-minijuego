@@ -179,27 +179,59 @@ ous:[
 ]},
 {id:"dom-ventas",name:"ventas.empresa.local",isRoot:false,shortDesc:"Dominio comercial",
 info:{role:"Dominio comercial. Segundo arbol del mismo bosque.",functionalLevel:"Windows Server 2008",dns:"Zona DNS integrada en AD",note:"Comparte esquema y configuracion del bosque. Confianza transitiva bidireccional."},
-ous:[{id:"ou-comercial",name:"Comercial",objects:[
+ous:[
+{id:"ou-comercial",name:"Comercial",objects:[
 {id:"g-gg-comerciales",name:"GG_Comerciales",kind:"group",scope:"Global",groupType:"Security",description:"Equipo comercial. Global: solo este dominio.",members:[{name:"laura.martin",kind:"user",domain:"ventas.empresa.local"},{name:"javier.torres",kind:"user",domain:"ventas.empresa.local"}]},
 {id:"g-gg-tecnicos-ventas",name:"GG_Tecnicos_Ventas",kind:"group",scope:"Global",groupType:"Security",description:"Tecnicos de soporte del area de ventas. Global valido de este dominio.",members:[{name:"tec.ventas1",kind:"user",domain:"ventas.empresa.local"},{name:"tec.ventas2",kind:"user",domain:"ventas.empresa.local"}]},
 {id:"g-gg-admins-ventas",name:"GG_Admins_Ventas",kind:"group",scope:"Global",groupType:"Security",description:"Administradores de ventas.empresa.local.",members:[{name:"admin.ventas",kind:"user",domain:"ventas.empresa.local"}]},
 {id:"g-dl-crm",name:"DL_Acceso_CRM",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Permisos CRM. Domain Local con Universal del dominio raiz (permitido).",members:[{name:"GG_Comerciales",kind:"group",domain:"ventas.empresa.local"},{name:"UG_Admins_IT",kind:"group",domain:"empresa.local"}]}
-]},{id:"ou-mkt-v",name:"Marketing",objects:[{id:"g-gg-marketing",name:"GG_Marketing",kind:"group",scope:"Global",groupType:"Security",description:"Equipo de marketing.",members:[{name:"sofia.navarro",kind:"user",domain:"ventas.empresa.local"}]}]}]},
+]},
+{id:"ou-mkt-v",name:"Marketing",objects:[
+{id:"g-gg-marketing",name:"GG_Marketing",kind:"group",scope:"Global",groupType:"Security",description:"Equipo de marketing.",members:[{name:"sofia.navarro",kind:"user",domain:"ventas.empresa.local"}]},
+{id:"g-dl-material",name:"DL_Material_Promo",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Acceso a material promocional compartido.",members:[{name:"GG_Marketing",kind:"group",domain:"ventas.empresa.local"},{name:"GG_Comerciales",kind:"group",domain:"ventas.empresa.local"}]}
+]},
+{id:"ou-postventa",name:"Postventa",objects:[
+{id:"g-gg-postventa",name:"GG_Postventa",kind:"group",scope:"Global",groupType:"Security",description:"Tecnicos de atencion postventa.",members:[{name:"post.01",kind:"user",domain:"ventas.empresa.local"},{name:"post.02",kind:"user",domain:"ventas.empresa.local"}]},
+{id:"g-dl-tickets",name:"DL_Sistema_Tickets",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Permisos al sistema de tickets de clientes.",members:[{name:"GG_Postventa",kind:"group",domain:"ventas.empresa.local"},{name:"GG_Tecnicos_Ventas",kind:"group",domain:"ventas.empresa.local"},{name:"UG_Admins_IT",kind:"group",domain:"empresa.local"}]}
+]}
+]},
 {id:"dom-marketing",name:"marketing.empresa.local",isRoot:false,shortDesc:"Subdominio marketing",
 info:{role:"Dominio hijo en el arbol de ventas.",functionalLevel:"Windows Server 2008",dns:"Zona secundaria / integrada",note:"Dominio hijo en arbol existente. Mismo bosque."},
-ous:[{id:"ou-digital",name:"Digital",objects:[
+ous:[
+{id:"ou-digital",name:"Digital",objects:[
 {id:"g-gg-digital",name:"GG_Equipo_Digital",kind:"group",scope:"Global",groupType:"Security",description:"Marketing digital.",members:[{name:"diego.fernandez",kind:"user",domain:"marketing.empresa.local"},{name:"elena.moreno",kind:"user",domain:"marketing.empresa.local"}]},
 {id:"g-dl-campanas",name:"DL_Campanas",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Recursos de campanas. Incluye Global del dominio padre (correcto).",members:[{name:"GG_Equipo_Digital",kind:"group",domain:"marketing.empresa.local"},{name:"GG_Marketing",kind:"group",domain:"ventas.empresa.local"}]},
+{id:"g-ug-contenido",name:"UG_Contenido",kind:"group",scope:"Universal",groupType:"Security",description:"Equipo de contenidos del area digital.",members:[{name:"GG_Equipo_Digital",kind:"group",domain:"marketing.empresa.local"}]}
+]},
+{id:"ou-branding",name:"Branding",objects:[
+{id:"g-gg-marca",name:"GG_Equipo_Marca",kind:"group",scope:"Global",groupType:"Security",description:"Responsables de marca del subdominio marketing.",members:[{name:"irene.sanz",kind:"user",domain:"marketing.empresa.local"}]},
+{id:"g-dl-recursos-marca",name:"DL_Recursos_Marca",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Permisos a carpetas de identidad visual.",members:[{name:"GG_Equipo_Marca",kind:"group",domain:"marketing.empresa.local"},{name:"GG_Marketing",kind:"group",domain:"ventas.empresa.local"}]},
 {id:"obj-tree-note",name:"Bosque vs arbol",kind:"note",description:"Un bosque puede tener varios arboles. Un arbol agrupa dominios con espacio de nombres contiguo."}
-]}]},
+]},
+{id:"ou-eventos",name:"Eventos",objects:[
+{id:"g-gg-eventos",name:"GG_Eventos",kind:"group",scope:"Global",groupType:"Security",description:"Organizacion de eventos comerciales.",members:[{name:"pablo.iglesias",kind:"user",domain:"marketing.empresa.local"},{name:"nuria.ramos",kind:"user",domain:"marketing.empresa.local"}]},
+{id:"g-dl-salas",name:"DL_Salas_Eventos",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Acceso a salas y material de eventos.",members:[{name:"GG_Eventos",kind:"group",domain:"marketing.empresa.local"},{name:"GG_Comerciales",kind:"group",domain:"ventas.empresa.local"}]}
+]}
+]},
 {id:"dom-produccion",name:"produccion.empresa.local",isRoot:false,shortDesc:"Dominio de planta",
 info:{role:"Dominio de planta. Tercer arbol del bosque.",functionalLevel:"Windows Server 2008",dns:"DNS integrado en AD",note:"Un DC adicional no crea un dominio nuevo; replica el dominio existente."},
-ous:[{id:"ou-planta",name:"Planta",objects:[
+ous:[
+{id:"ou-planta",name:"Planta",objects:[
 {id:"g-gg-operarios",name:"GG_Operarios",kind:"group",scope:"Global",groupType:"Security",description:"Operarios de planta.",members:[{name:"op.001",kind:"user",domain:"produccion.empresa.local"},{name:"op.002",kind:"user",domain:"produccion.empresa.local"}]},
 {id:"g-gg-admins-prod",name:"GG_Admins_Produccion",kind:"group",scope:"Global",groupType:"Security",description:"Admins de produccion.",members:[{name:"admin.prod",kind:"user",domain:"produccion.empresa.local"}]},
-{id:"g-dl-maquinaria",name:"DL_Control_Maquinaria",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Control industrial. Domain Local con miembros del bosque.",members:[{name:"GG_Operarios",kind:"group",domain:"produccion.empresa.local"},{name:"UG_Admins_IT",kind:"group",domain:"empresa.local"}]},
+{id:"g-dl-maquinaria",name:"DL_Control_Maquinaria",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Control industrial. Domain Local con miembros del bosque.",members:[{name:"GG_Operarios",kind:"group",domain:"produccion.empresa.local"},{name:"UG_Admins_IT",kind:"group",domain:"empresa.local"}]}
+]},
+{id:"ou-calidad",name:"Calidad",objects:[
+{id:"g-gg-calidad",name:"GG_Inspectores",kind:"group",scope:"Global",groupType:"Security",description:"Inspectores de calidad de planta.",members:[{name:"calidad.01",kind:"user",domain:"produccion.empresa.local"},{name:"calidad.02",kind:"user",domain:"produccion.empresa.local"}]},
+{id:"g-dl-lab",name:"DL_Laboratorio",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Acceso a sistemas del laboratorio de calidad.",members:[{name:"GG_Inspectores",kind:"group",domain:"produccion.empresa.local"},{name:"GG_Admins_Produccion",kind:"group",domain:"produccion.empresa.local"}]},
 {id:"obj-objects-note",name:"Objetos en Active Directory",kind:"note",description:"Objetos habituales: usuarios, equipos, grupos y UO."}
-]}]},
+]},
+{id:"ou-logistica",name:"Logistica",objects:[
+{id:"g-gg-almacen",name:"GG_Almacen",kind:"group",scope:"Global",groupType:"Security",description:"Personal de almacen y expediciones.",members:[{name:"alma.01",kind:"user",domain:"produccion.empresa.local"}]},
+{id:"g-ug-cadena",name:"UG_Cadena_Suministro",kind:"group",scope:"Universal",groupType:"Security",description:"Coordinacion de cadena de suministro a nivel de bosque.",members:[{name:"GG_Almacen",kind:"group",domain:"produccion.empresa.local"},{name:"GG_Comerciales",kind:"group",domain:"ventas.empresa.local"}]},
+{id:"g-dl-muelle",name:"DL_Muelle_Carga",kind:"group",scope:"DomainLocal",groupType:"Security",description:"Permisos a sistemas del muelle de carga.",members:[{name:"GG_Almacen",kind:"group",domain:"produccion.empresa.local"},{name:"UG_Cadena_Suministro",kind:"group",domain:"produccion.empresa.local"}]}
+]}
+]},
 {id:"dom-fabricacion",name:"fabricacion.produccion.empresa.local",isRoot:false,shortDesc:"Subdominio fabricacion",
 info:{role:"Subdominio hijo de produccion.empresa.local.",functionalLevel:"Windows Server 2008",dns:"Zona bajo produccion.empresa.local",note:"Se puede anadir dominio a un arbol o crear un arbol nuevo en el mismo bosque."},
 ous:[{id:"ou-lineas",name:"Lineas",objects:[
