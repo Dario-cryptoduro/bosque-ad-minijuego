@@ -1,22 +1,19 @@
 /**
  * Expedición AD — lógica del juego
- * Exploración visual del bosque. Sin pistas. Sin reglas visibles.
  */
 
 (function () {
+  "use strict";
+
   let currentDomain = null;
   let currentOuId = null;
   let selectedObject = null;
   let attempts = 0;
   let gameWon = false;
 
-  const screenIntro = document.getElementById("screen-intro");
-  const screenMap = document.getElementById("screen-map");
-  const screenDomain = document.getElementById("screen-domain");
-  const forestStage = document.getElementById("forest-stage");
-  const modalResult = document.getElementById("modal-result");
-
-  function $(id) { return document.getElementById(id); }
+  function $(id) {
+    return document.getElementById(id);
+  }
 
   function scopeClass(scope) {
     if (scope === "Global") return "scope-global";
@@ -26,170 +23,275 @@
   }
 
   function scopeLabel(scope) {
-    return scope === "DomainLocal" ? "Domain Local" : scope;
+    return scope === "DomainLocal" ? "Domain Local" : (scope || "");
   }
 
   function setAttempts() {
-    $("attempts").textContent = attempts;
-    $("attempts2").textContent = attempts;
+    var a1 = $("attempts");
+    var a2 = $("attempts2");
+    if (a1) a1.textContent = String(attempts);
+    if (a2) a2.textContent = String(attempts);
   }
 
-  function showScreen(screen) {
-    [screenIntro, screenMap, screenDomain].forEach((s) => (s.hidden = true));
-    screen.hidden = false;
+  function showScreen(id) {
+    var screens = ["screen-intro", "screen-map", "screen-domain"];
+    screens.forEach(function (sid) {
+      var el = $(sid);
+      if (!el) return;
+      if (sid === id) {
+        el.removeAttribute("hidden");
+        el.style.display = "";
+        el.classList.add("is-active");
+      } else {
+        el.setAttribute("hidden", "");
+        el.style.display = "none";
+        el.classList.remove("is-active");
+      }
+    });
   }
 
   // ---------- Mapa del bosque ----------
   function renderForest() {
-    forestStage.innerHTML = "";
-    FOREST.domains.forEach((dom) => {
-      const card = document.createElement("div");
+    var stage = $("forest-stage");
+    if (!stage) return;
+    stage.innerHTML = "";
+
+    if (typeof FOREST === "undefined" || !FOREST.domains) {
+      stage.innerHTML = "<p style='color:#f88;padding:20px;'>Error: no se cargaron los datos del bosque (data.js).</p>";
+      return;
+    }
+
+    FOREST.domains.forEach(function (dom) {
+      var card = document.createElement("div");
       card.className = "tree-card" + (dom.isRoot ? " root" : "");
-      card.innerHTML = `
-        <div class="tree-visual">
-          <div class="tree-crown"></div>
-          <div class="tree-trunk"></div>
-        </div>
-        <div class="tree-label">
-          <span class="name">${dom.name}</span>
-          <span class="tag">${dom.shortDesc}${dom.isRoot ? " · raíz" : ""}</span>
-        </div>
-      `;
-      card.addEventListener("click", () => openDomain(dom));
-      forestStage.appendChild(card);
+      card.setAttribute("role", "button");
+      card.tabIndex = 0;
+
+      card.innerHTML =
+        '<div class="tree-visual">' +
+        '<div class="tree-crown"></div>' +
+        '<div class="tree-trunk"></div>' +
+        "</div>" +
+        '<div class="tree-label">' +
+        '<span class="name">' +
+        dom.name +
+        "</span>" +
+        '<span class="tag">' +
+        (dom.shortDesc || "") +
+        (dom.isRoot ? " · raíz" : "") +
+        "</span>" +
+        "</div>";
+
+      card.addEventListener("click", function () {
+        openDomain(dom);
+      });
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDomain(dom);
+        }
+      });
+
+      stage.appendChild(card);
     });
   }
 
   // ---------- Interior del dominio ----------
   function openDomain(dom) {
     currentDomain = dom;
-    currentOuId = dom.ous[0] ? dom.ous[0].id : null;
+    currentOuId = dom.ous && dom.ous[0] ? dom.ous[0].id : null;
     selectedObject = null;
-    showScreen(screenDomain);
-    $("domain-title").textContent = dom.name;
+    showScreen("screen-domain");
 
-    const info = dom.info;
-    $("domain-info").innerHTML = `
-      <div class="domain-info-block">
-        <p><strong>Rol</strong><br>${info.role}</p>
-        <p><strong>Nivel funcional</strong><br>${info.functionalLevel}</p>
-        <p><strong>DNS</strong><br>${info.dns}</p>
-        <p>${info.note}</p>
-      </div>
-    `;
+    var title = $("domain-title");
+    if (title) title.textContent = dom.name;
 
-    const ouList = $("ou-list");
-    ouList.innerHTML = "";
-    dom.ous.forEach((ou) => {
-      const btn = document.createElement("button");
-      btn.className = "ou-btn" + (ou.id === currentOuId ? " active" : "");
-      btn.textContent = ou.name;
-      btn.addEventListener("click", () => {
-        currentOuId = ou.id;
-        selectedObject = null;
-        document.querySelectorAll(".ou-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderObjects();
-        clearDetail();
+    var infoEl = $("domain-info");
+    if (infoEl && dom.info) {
+      var info = dom.info;
+      infoEl.innerHTML =
+        '<div class="domain-info-block">' +
+        "<p><strong>Rol</strong><br>" +
+        (info.role || "") +
+        "</p>" +
+        "<p><strong>Nivel funcional</strong><br>" +
+        (info.functionalLevel || "") +
+        "</p>" +
+        "<p><strong>DNS</strong><br>" +
+        (info.dns || "") +
+        "</p>" +
+        "<p>" +
+        (info.note || "") +
+        "</p>" +
+        "</div>";
+    }
+
+    var ouList = $("ou-list");
+    if (ouList) {
+      ouList.innerHTML = "";
+      (dom.ous || []).forEach(function (ou) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ou-btn" + (ou.id === currentOuId ? " active" : "");
+        btn.textContent = ou.name;
+        btn.addEventListener("click", function () {
+          currentOuId = ou.id;
+          selectedObject = null;
+          ouList.querySelectorAll(".ou-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+          renderObjects();
+          clearDetail();
+        });
+        ouList.appendChild(btn);
       });
-      ouList.appendChild(btn);
-    });
+    }
 
     renderObjects();
     clearDetail();
   }
 
   function getCurrentOu() {
-    if (!currentDomain) return null;
-    return currentDomain.ous.find((o) => o.id === currentOuId) || currentDomain.ous[0];
+    if (!currentDomain || !currentDomain.ous) return null;
+    for (var i = 0; i < currentDomain.ous.length; i++) {
+      if (currentDomain.ous[i].id === currentOuId) return currentDomain.ous[i];
+    }
+    return currentDomain.ous[0] || null;
   }
 
   function renderObjects() {
-    const ou = getCurrentOu();
-    const grid = $("objects-grid");
+    var ou = getCurrentOu();
+    var grid = $("objects-grid");
+    var titleEl = $("objects-title");
+    var countEl = $("objects-count");
+    if (!grid) return;
+
     grid.innerHTML = "";
     if (!ou) {
-      $("objects-title").textContent = "Objetos";
-      $("objects-count").textContent = "0";
+      if (titleEl) titleEl.textContent = "Objetos";
+      if (countEl) countEl.textContent = "0";
       return;
     }
 
-    $("objects-title").textContent = ou.name;
-    $("objects-count").textContent = ou.objects.length + " objetos";
+    if (titleEl) titleEl.textContent = ou.name;
+    if (countEl) countEl.textContent = (ou.objects ? ou.objects.length : 0) + " objetos";
 
-    ou.objects.forEach((obj) => {
-      const card = document.createElement("div");
+    (ou.objects || []).forEach(function (obj) {
+      var card = document.createElement("div");
       card.className = "object-card";
       card.dataset.id = obj.id;
 
-      let icon = "📄";
-      let meta = "";
+      var icon = "📄";
+      var meta = "";
       if (obj.kind === "group") {
         icon = "👥";
-        meta = `<span class="scope-pill ${scopeClass(obj.scope)}">${scopeLabel(obj.scope)}</span>
-                <span>${obj.groupType}</span>`;
+        meta =
+          '<span class="scope-pill ' +
+          scopeClass(obj.scope) +
+          '">' +
+          scopeLabel(obj.scope) +
+          "</span> <span>" +
+          (obj.groupType || "") +
+          "</span>";
       } else if (obj.kind === "note") {
         icon = "📝";
-        meta = `<span>Nota técnica</span>`;
+        meta = "<span>Nota técnica</span>";
       }
 
-      card.innerHTML = `
-        <div class="oc-icon">${icon}</div>
-        <div class="oc-name">${obj.name}</div>
-        <div class="oc-meta">${meta}</div>
-      `;
+      card.innerHTML =
+        '<div class="oc-icon">' +
+        icon +
+        "</div>" +
+        '<div class="oc-name">' +
+        obj.name +
+        "</div>" +
+        '<div class="oc-meta">' +
+        meta +
+        "</div>";
 
-      card.addEventListener("click", () => selectObject(obj, card));
+      card.addEventListener("click", function () {
+        selectObject(obj, card);
+      });
       grid.appendChild(card);
     });
   }
 
   function clearDetail() {
-    $("detail-empty").hidden = false;
-    $("detail-body").hidden = true;
-    $("detail-actions").hidden = true;
-    $("detail-body").innerHTML = "";
-    document.querySelectorAll(".object-card.selected").forEach((c) => c.classList.remove("selected"));
+    var empty = $("detail-empty");
+    var body = $("detail-body");
+    var actions = $("detail-actions");
+    if (empty) empty.hidden = false;
+    if (body) {
+      body.hidden = true;
+      body.innerHTML = "";
+    }
+    if (actions) actions.hidden = true;
+    document.querySelectorAll(".object-card.selected").forEach(function (c) {
+      c.classList.remove("selected");
+    });
   }
 
   function selectObject(obj, cardEl) {
     selectedObject = obj;
-    document.querySelectorAll(".object-card.selected").forEach((c) => c.classList.remove("selected"));
+    document.querySelectorAll(".object-card.selected").forEach(function (c) {
+      c.classList.remove("selected");
+    });
     if (cardEl) cardEl.classList.add("selected");
 
-    $("detail-empty").hidden = true;
-    $("detail-body").hidden = false;
-    $("detail-actions").hidden = gameWon;
+    var empty = $("detail-empty");
+    var body = $("detail-body");
+    var actions = $("detail-actions");
+    if (empty) empty.hidden = true;
+    if (body) body.hidden = false;
+    if (actions) actions.hidden = gameWon;
 
-    let html = "";
+    var html = "";
     if (obj.kind === "group") {
-      html += `<h3>${obj.name}</h3>`;
-      html += `<div class="detail-type">Grupo · ${scopeLabel(obj.scope)} · ${obj.groupType}</div>`;
-      html += `<div class="detail-meta-row">
-        <span class="meta-chip"><strong>Ámbito</strong> ${scopeLabel(obj.scope)}</span>
-        <span class="meta-chip"><strong>Tipo</strong> ${obj.groupType}</span>
-      </div>`;
+      html += "<h3>" + obj.name + "</h3>";
+      html +=
+        '<div class="detail-type">Grupo · ' +
+        scopeLabel(obj.scope) +
+        " · " +
+        (obj.groupType || "") +
+        "</div>";
+      html +=
+        '<div class="detail-meta-row">' +
+        '<span class="meta-chip"><strong>Ámbito</strong> ' +
+        scopeLabel(obj.scope) +
+        "</span>" +
+        '<span class="meta-chip"><strong>Tipo</strong> ' +
+        (obj.groupType || "") +
+        "</span>" +
+        "</div>";
       if (obj.description) {
-        html += `<p class="detail-desc">${obj.description}</p>`;
+        html += '<p class="detail-desc">' + obj.description + "</p>";
       }
       if (obj.members && obj.members.length) {
-        html += `<div class="detail-section-title">Miembros (${obj.members.length})</div>`;
-        html += `<ul class="members-list">`;
-        obj.members.forEach((m) => {
-          html += `<li>
-            <span>${m.name}</span>
-            <span class="member-side">${m.kind} · ${m.domain}</span>
-          </li>`;
+        html +=
+          '<div class="detail-section-title">Miembros (' +
+          obj.members.length +
+          ")</div>";
+        html += '<ul class="members-list">';
+        obj.members.forEach(function (m) {
+          html +=
+            "<li><span>" +
+            m.name +
+            '</span><span class="member-side">' +
+            (m.kind || "") +
+            " · " +
+            (m.domain || "") +
+            "</span></li>";
         });
-        html += `</ul>`;
+        html += "</ul>";
       }
     } else {
-      html += `<h3>${obj.name}</h3>`;
-      html += `<div class="detail-type">Nota técnica</div>`;
-      html += `<p class="detail-desc">${obj.description || ""}</p>`;
+      html += "<h3>" + obj.name + "</h3>";
+      html += '<div class="detail-type">Nota técnica</div>';
+      html += '<p class="detail-desc">' + (obj.description || "") + "</p>";
     }
 
-    $("detail-body").innerHTML = html;
+    if (body) body.innerHTML = html;
   }
 
   // ---------- Marcar error ----------
@@ -199,65 +301,109 @@
     attempts++;
     setAttempts();
 
-    const body = $("result-body");
-    const title = $("result-title");
+    var body = $("result-body");
+    var title = $("result-title");
+    var errorId = typeof ERROR_ID !== "undefined" ? ERROR_ID : "g-gg-soporte-central";
 
-    if (selectedObject.id === ERROR_ID) {
+    if (selectedObject.id === errorId) {
       gameWon = true;
-      $("detail-actions").hidden = true;
-      title.textContent = "¡Correcto!";
-      body.innerHTML = `
-        <div class="result-success">
-          <div class="big-icon">🎉</div>
-          <h4>Has encontrado el error</h4>
-          <p><strong>${selectedObject.name}</strong> es un grupo <em>Global</em> que incluye un miembro de otro dominio.</p>
-          <p style="margin-top:12px;">${selectedObject.errorExplain}</p>
-          <p style="margin-top:14px;color:var(--text-muted);">Lo lograste en <strong>${attempts}</strong> intento${attempts === 1 ? "" : "s"}.</p>
-        </div>
-      `;
+      var actions = $("detail-actions");
+      if (actions) actions.hidden = true;
+      if (title) title.textContent = "¡Correcto!";
+      if (body) {
+        body.innerHTML =
+          '<div class="result-success">' +
+          '<div class="big-icon">🎉</div>' +
+          "<h4>Has encontrado el error</h4>" +
+          "<p><strong>" +
+          selectedObject.name +
+          "</strong> es un grupo <em>Global</em> que incluye un miembro de otro dominio.</p>" +
+          '<p style="margin-top:12px;">' +
+          (selectedObject.errorExplain ||
+            "Un grupo Global solo puede contener usuarios y grupos del mismo dominio.") +
+          "</p>" +
+          '<p style="margin-top:14px;color:var(--text-muted);">Lo lograste en <strong>' +
+          attempts +
+          "</strong> intento" +
+          (attempts === 1 ? "" : "s") +
+          ".</p>" +
+          "</div>";
+      }
     } else {
-      title.textContent = "No es ese";
-      body.innerHTML = `
-        <div class="result-fail">
-          <div class="big-icon">❌</div>
-          <h4>Esa no es la configuración incorrecta</h4>
-          <p>Lo que has marcado es válido según las reglas de Active Directory de esta unidad. Sigue investigando.</p>
-        </div>
-      `;
+      if (title) title.textContent = "No es ese";
+      if (body) {
+        body.innerHTML =
+          '<div class="result-fail">' +
+          '<div class="big-icon">❌</div>' +
+          "<h4>Esa no es la configuración incorrecta</h4>" +
+          "<p>Lo que has marcado es válido según las reglas de Active Directory de esta unidad. Sigue investigando.</p>" +
+          "</div>";
+      }
     }
 
-    openModal(modalResult);
+    openModal();
   }
 
-  // ---------- Modal ----------
-  function openModal(modal) { modal.classList.add("open"); }
-  function closeModal(modal) { modal.classList.remove("open"); }
+  function openModal() {
+    var modal = $("modal-result");
+    if (modal) modal.classList.add("open");
+  }
 
-  document.querySelectorAll("[data-close]").forEach((btn) => {
-    btn.addEventListener("click", () => closeModal(modalResult));
-  });
-  document.querySelectorAll(".modal-backdrop").forEach((bd) => {
-    bd.addEventListener("click", () => closeModal(modalResult));
-  });
+  function closeModal() {
+    var modal = $("modal-result");
+    if (modal) modal.classList.remove("open");
+  }
 
-  // ---------- Navegación ----------
-  $("btn-start").addEventListener("click", () => {
-    showScreen(screenMap);
-    renderForest();
-  });
+  function init() {
+    setAttempts();
 
-  $("btn-back-intro").addEventListener("click", () => {
-    showScreen(screenIntro);
-  });
+    // Asegurar estado inicial de pantallas
+    showScreen("screen-intro");
 
-  $("btn-back-map").addEventListener("click", () => {
-    currentDomain = null;
-    selectedObject = null;
-    showScreen(screenMap);
-  });
+    var btnStart = $("btn-start");
+    if (btnStart) {
+      btnStart.addEventListener("click", function (e) {
+        e.preventDefault();
+        showScreen("screen-map");
+        renderForest();
+      });
+    }
 
-  $("btn-mark").addEventListener("click", markError);
+    var btnBackIntro = $("btn-back-intro");
+    if (btnBackIntro) {
+      btnBackIntro.addEventListener("click", function () {
+        showScreen("screen-intro");
+      });
+    }
 
-  // Init
-  setAttempts();
+    var btnBackMap = $("btn-back-map");
+    if (btnBackMap) {
+      btnBackMap.addEventListener("click", function () {
+        currentDomain = null;
+        selectedObject = null;
+        showScreen("screen-map");
+      });
+    }
+
+    var btnMark = $("btn-mark");
+    if (btnMark) {
+      btnMark.addEventListener("click", function (e) {
+        e.preventDefault();
+        markError();
+      });
+    }
+
+    document.querySelectorAll("[data-close]").forEach(function (btn) {
+      btn.addEventListener("click", closeModal);
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(function (bd) {
+      bd.addEventListener("click", closeModal);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
