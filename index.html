@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Expedición AD — El error en el bosque</title>
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Dario-cryptoduro/bosque-ad-minijuego@main/css/style.css" />
   <style>
     body { margin:0; font-family: system-ui, sans-serif; background:#0c1218; color:#e8eef4; }
     .screen { display:none; min-height:100vh; flex-direction:column; }
@@ -33,7 +33,7 @@
         <div style="font-size:2.5rem;margin-bottom:8px;">🌲</div>
         <h1>Expedición AD</h1>
         <p style="color:#8fa3b8;margin:12px 0 24px;">Hay un error grave en la estructura del bosque.<br>Solo quien domina la unidad lo encontrará.</p>
-        <button type="button" id="btn-start" class="btn btn-primary" onclick="window.openBriefing()">Entrar en el bosque</button>
+        <button type="button" id="btn-start" class="btn btn-primary">Entrar en el bosque</button>
         <p style="margin-top:18px;font-size:0.75rem;color:#8fa3b8;">SOR · SMR · UD2</p>
       </div>
     </section>
@@ -118,7 +118,7 @@
           <p style="font-size:0.85rem;color:#8fa3b8;">Si el tiempo llega a cero, el bosque colapsa.</p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-primary" id="btn-brief-go" onclick="window.startMission()">Entendido, empezar</button>
+          <button type="button" class="btn btn-primary" id="btn-brief-go">Entendido, empezar</button>
         </div>
       </div>
     </div>
@@ -152,83 +152,25 @@
     <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
   </div>
 
+  <!-- Carga desde CDN de GitHub: no depende de carpetas en Cloudflare -->
+  <script src="https://cdn.jsdelivr.net/gh/Dario-cryptoduro/bosque-ad-minijuego@main/js/data.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Dario-cryptoduro/bosque-ad-minijuego@main/js/app.js"></script>
   <script>
-    function loadScript(src) {
-      return new Promise(function (resolve, reject) {
-        var s = document.createElement('script');
-        s.src = src;
-        s.onload = function () { resolve(src); };
-        s.onerror = function () { reject(new Error('Fail ' + src)); };
-        document.body.appendChild(s);
-      });
-    }
-
-    // Carga robusta: varias rutas posibles (Pages / raíz / subcarpeta)
-    var candidates = [
-      ['./js/data.js', './js/app.js'],
-      ['js/data.js', 'js/app.js'],
-      ['/js/data.js', '/js/app.js']
-    ];
-
-    window.__scriptsReady = false;
-
-    function tryLoad(i) {
-      if (i >= candidates.length) {
-        console.error('No se pudieron cargar los scripts del juego');
-        return Promise.reject();
+    // Refuerzo: si por caché el CDN no trae app, reintentar con commit pin
+    (function () {
+      function ready() {
+        return typeof FOREST !== 'undefined' && window.ExpedicionAD;
       }
-      var pair = candidates[i];
-      return loadScript(pair[0])
-        .then(function () { return loadScript(pair[1]); })
-        .then(function () {
-          window.__scriptsReady = true;
-          console.log('Scripts OK:', pair);
-        })
-        .catch(function () {
-          return tryLoad(i + 1);
-        });
-    }
-
-    tryLoad(0);
-
-    window.openBriefing = function () {
-      var m = document.getElementById('modal-brief');
-      if (m) m.classList.add('open');
-    };
-
-    window.startMission = function () {
-      var brief = document.getElementById('modal-brief');
-      if (brief) brief.classList.remove('open');
-
-      function go() {
-        if (window.ExpedicionAD && typeof window.ExpedicionAD.onMissionStart === 'function') {
-          window.ExpedicionAD.onMissionStart();
-          return;
-        }
-        // Fallback mínimo de pantalla
-        var intro = document.getElementById('screen-intro');
-        var map = document.getElementById('screen-map');
-        if (intro) { intro.classList.remove('is-active'); intro.style.display = 'none'; }
-        if (map) { map.classList.add('is-active'); map.style.display = 'flex'; }
-        var stage = document.getElementById('forest-stage');
-        if (stage && !stage.children.length) {
-          stage.innerHTML = '<p style="color:#fbbf24;padding:24px;text-align:center;max-width:420px;margin:40px auto;">Cargando el bosque… Si esto no desaparece en unos segundos, vuelve a desplegar el proyecto en Cloudflare conectado al repo de GitHub completo (con carpetas <code>js/</code> y <code>css/</code>).</p>';
-        }
-      }
-
-      if (window.__scriptsReady) go();
-      else {
-        // Espera un poco a que terminen de cargar
-        var n = 0;
-        var t = setInterval(function () {
-          n++;
-          if (window.__scriptsReady || n > 25) {
-            clearInterval(t);
-            go();
-          }
-        }, 200);
-      }
-    };
+      if (ready()) return;
+      var s1 = document.createElement('script');
+      s1.src = 'https://cdn.jsdelivr.net/gh/Dario-cryptoduro/bosque-ad-minijuego@main/js/data.js?v=' + Date.now();
+      s1.onload = function () {
+        var s2 = document.createElement('script');
+        s2.src = 'https://cdn.jsdelivr.net/gh/Dario-cryptoduro/bosque-ad-minijuego@main/js/app.js?v=' + Date.now();
+        document.body.appendChild(s2);
+      };
+      document.body.appendChild(s1);
+    })();
   </script>
 </body>
 </html>
