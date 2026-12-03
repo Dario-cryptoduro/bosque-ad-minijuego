@@ -10,58 +10,54 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="app">
 
-    <!-- Intro -->
-    <section id="screen-intro" class="screen screen-intro is-active">
+    <!-- INTRO -->
+    <section id="screen-intro" class="screen is-active">
       <div class="intro-card anim-in">
         <div class="intro-icon float-soft">🌲</div>
         <h1>Expedición AD</h1>
         <p class="intro-lead">Hay un error grave en la estructura del bosque.<br>Solo quien domina la unidad lo encontrará.</p>
-        <div class="intro-mission">
-          <h2>Tu misión</h2>
-          <p>Explora el bosque de Active Directory. Revisa dominios, unidades organizativas, grupos y descripciones técnicas.</p>
-          <p>Entre toda la información hay <strong>una única afirmación o configuración falsa</strong>. El resto es correcto.</p>
-          <p>Cuando la encuentres, márcala. No hay pistas. No hay reglas visibles. Solo tus conocimientos.</p>
-        </div>
-        <button id="btn-start" class="btn btn-primary btn-lg pulse-soft">Entrar en el bosque</button>
+        <button type="button" id="btn-start" class="btn btn-primary btn-lg pulse-soft">Entrar en el bosque</button>
         <p class="intro-meta">SOR · SMR · UD2 — Gestión de dominios</p>
       </div>
     </section>
 
-    <!-- Forest map -->
-    <section id="screen-map" class="screen screen-map" hidden>
+    <!-- MAP -->
+    <section id="screen-map" class="screen">
       <header class="topbar">
         <div class="topbar-left">
-          <button id="btn-back-intro" class="btn btn-ghost btn-sm">← Salir</button>
+          <button type="button" id="btn-back-intro" class="btn btn-ghost btn-sm">← Salir</button>
           <h1 class="topbar-title">Bosque <span class="mono">empresa.local</span></h1>
         </div>
         <div class="topbar-right">
+          <span class="timer-pill" id="timer-pill" title="Tiempo restante">⏱ <strong id="timer">18:00</strong></span>
+          <button type="button" id="btn-hint" class="btn btn-secondary btn-sm">💡 Pista</button>
           <span class="attempts-pill">Intentos: <strong id="attempts">0</strong></span>
         </div>
       </header>
-
       <div class="forest-viewport">
         <div class="forest-sky"></div>
-        <div class="forest-particles" id="forest-particles" aria-hidden="true"></div>
+        <div class="forest-particles" id="forest-particles"></div>
         <div class="forest-ground"></div>
         <div class="forest-stage" id="forest-stage"></div>
         <p class="forest-hint">Haz clic en un árbol para inspeccionar ese dominio</p>
       </div>
     </section>
 
-    <!-- Domain interior -->
-    <section id="screen-domain" class="screen screen-domain" hidden>
+    <!-- DOMAIN -->
+    <section id="screen-domain" class="screen">
       <header class="topbar">
         <div class="topbar-left">
-          <button id="btn-back-map" class="btn btn-ghost btn-sm">← Volver al bosque</button>
+          <button type="button" id="btn-back-map" class="btn btn-ghost btn-sm">← Volver al bosque</button>
           <h1 class="topbar-title" id="domain-title">Dominio</h1>
         </div>
         <div class="topbar-right">
+          <span class="timer-pill">⏱ <strong id="timer2">18:00</strong></span>
+          <button type="button" id="btn-hint2" class="btn btn-secondary btn-sm">💡 Pista</button>
           <span class="attempts-pill">Intentos: <strong id="attempts2">0</strong></span>
         </div>
       </header>
-
       <div class="domain-layout">
         <aside class="domain-sidebar">
           <div class="sidebar-section">
@@ -73,7 +69,6 @@
             <div id="ou-list" class="ou-list"></div>
           </div>
         </aside>
-
         <main class="domain-main">
           <div class="panel-header-inline">
             <h2 id="objects-title">Objetos</h2>
@@ -81,39 +76,73 @@
           </div>
           <div id="objects-grid" class="objects-grid"></div>
         </main>
-
-        <aside class="detail-panel" id="detail-panel">
+        <aside class="detail-panel">
           <div class="detail-empty" id="detail-empty">
             <div class="empty-icon">🔍</div>
             <p>Selecciona un objeto para ver sus detalles</p>
           </div>
           <div class="detail-body" id="detail-body" hidden></div>
           <div class="detail-actions" id="detail-actions" hidden>
-            <button id="btn-mark" class="btn btn-danger">Marcar como error</button>
-            <p class="action-note">Solo marca algo si estás seguro. Cada intento cuenta.</p>
+            <button type="button" id="btn-mark" class="btn btn-danger">Marcar como error</button>
+            <p class="action-note">Solo marca si estás seguro. Cada intento cuenta.</p>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- Result modal -->
-    <div class="modal" id="modal-result">
-      <div class="modal-backdrop"></div>
-      <div class="modal-content" id="modal-content">
+    <!-- BRIEFING POPUP (antes de jugar) -->
+    <div class="modal" id="modal-brief">
+      <div class="modal-backdrop" data-close-brief></div>
+      <div class="modal-content anim-in">
         <div class="modal-header">
-          <h3 id="result-title">Resultado</h3>
-          <button class="modal-close" data-close type="button">&times;</button>
+          <h3>Briefing de la misión</h3>
         </div>
-        <div class="modal-body" id="result-body"></div>
+        <div class="modal-body">
+          <p class="brief-text">Vas a explorar un bosque de Active Directory con varios dominios, unidades organizativas y grupos.</p>
+          <ul class="brief-list">
+            <li>Hay <strong>un único error</strong> de configuración o una afirmación incorrecta.</li>
+            <li>El resto de la información es correcta.</li>
+            <li>Dispondrás de <strong>18 minutos</strong>.</li>
+            <li>Puedes pedir pistas: cada pista <strong>resta tiempo</strong>.</li>
+            <li>Sin pistas automáticas ni reglas en pantalla: solo lo que sepas de la unidad.</li>
+          </ul>
+          <p class="brief-note">Cuando creas haberlo encontrado, márcalo. Si el tiempo llega a cero… el bosque no perdonará.</p>
+        </div>
         <div class="modal-footer">
-          <button class="btn btn-primary" data-close type="button">Continuar</button>
+          <button type="button" class="btn btn-primary" id="btn-brief-go">Entendido, empezar</button>
         </div>
       </div>
     </div>
 
-    <!-- Fullscreen FX (win / lose) -->
-    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+    <!-- RESULT / HINT MODAL -->
+    <div class="modal" id="modal-result">
+      <div class="modal-backdrop" data-close-result></div>
+      <div class="modal-content" id="modal-content">
+        <div class="modal-header">
+          <h3 id="result-title">Resultado</h3>
+          <button type="button" class="modal-close" data-close-result>&times;</button>
+        </div>
+        <div class="modal-body" id="result-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-close-result>Continuar</button>
+        </div>
+      </div>
+    </div>
 
+    <!-- TIME UP / EXPLOSION -->
+    <div class="modal" id="modal-timeout">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content lose">
+        <div class="modal-body" style="text-align:center;padding:32px 24px;">
+          <div class="big-icon explode-icon">💥</div>
+          <h3 style="color:var(--danger);margin:12px 0 8px;">Tiempo agotado</h3>
+          <p style="color:var(--text-muted);">El bosque ha colapsado. No has encontrado el error a tiempo.</p>
+          <button type="button" class="btn btn-primary" id="btn-retry" style="margin-top:20px;">Reintentar misión</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
   </div>
 
   <script src="js/data.js"></script>
