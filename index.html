@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bosque AD - Encuentra el grupo incorrecto</title>
+  <title>Expedición AD — El error en el bosque</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,138 +11,110 @@
 </head>
 <body>
   <div class="app">
-    <!-- Header -->
-    <header class="header">
-      <div class="header-left">
-        <div class="logo">
-          <span class="logo-icon">🌲</span>
-          <div>
-            <h1>Bosque AD</h1>
-            <p class="subtitle">Encuentra el grupo mal configurado</p>
-          </div>
-        </div>
-      </div>
-      <div class="header-right">
-        <div class="stats">
-          <div class="stat">
-            <span class="stat-label">Intentos</span>
-            <span class="stat-value" id="attempts">0</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Pistas</span>
-            <span class="stat-value" id="hints-used">0/3</span>
-          </div>
-        </div>
-        <button id="btn-hint" class="btn btn-secondary" title="Pedir una pista">
-          💡 Pista
-        </button>
-        <button id="btn-rules" class="btn btn-ghost">Reglas</button>
-      </div>
-    </header>
 
-    <!-- Main content -->
-    <main class="main">
-      <!-- Left panel: Forest tree -->
-      <aside class="panel panel-left">
-        <div class="panel-header">
-          <h2>Estructura del bosque</h2>
-          <span class="badge" id="domain-count">0 dominios</span>
+    <!-- Intro / Mission screen -->
+    <section id="screen-intro" class="screen screen-intro">
+      <div class="intro-card">
+        <div class="intro-icon">🌲</div>
+        <h1>Expedición AD</h1>
+        <p class="intro-lead">Hay un error grave en la estructura del bosque.<br>Solo quien domina la unidad lo encontrará.</p>
+        <div class="intro-mission">
+          <h2>Tu misión</h2>
+          <p>Explora el bosque de Active Directory. Revisa dominios, unidades organizativas, grupos y descripciones técnicas.</p>
+          <p>Entre toda la información hay <strong>una única afirmación o configuración falsa</strong>. El resto es correcto.</p>
+          <p>Cuando la encuentres, márcala. No hay pistas. No hay reglas visibles. Solo tus conocimientos.</p>
         </div>
-        <div class="tree-container" id="tree"></div>
-      </aside>
+        <button id="btn-start" class="btn btn-primary btn-lg">Entrar en el bosque</button>
+        <p class="intro-meta">SOR · SMR · UD2 — Gestión de dominios</p>
+      </div>
+    </section>
 
-      <!-- Right panel: Details -->
-      <section class="panel panel-right">
-        <div class="panel-header">
-          <h2 id="detail-title">Selecciona un objeto</h2>
+    <!-- Forest map screen -->
+    <section id="screen-map" class="screen screen-map" hidden>
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-back-intro" class="btn btn-ghost btn-sm">← Salir</button>
+          <h1 class="topbar-title">Bosque <span class="mono">empresa.local</span></h1>
         </div>
-        <div class="detail-content" id="detail-content">
-          <div class="empty-state">
+        <div class="topbar-right">
+          <span class="attempts-pill">Intentos: <strong id="attempts">0</strong></span>
+        </div>
+      </header>
+
+      <div class="forest-viewport">
+        <div class="forest-sky"></div>
+        <div class="forest-ground"></div>
+
+        <!-- Visual trees = domains / trees -->
+        <div class="forest-stage" id="forest-stage">
+          <!-- rendered by JS -->
+        </div>
+
+        <p class="forest-hint">Haz clic en un árbol para inspeccionar ese dominio</p>
+      </div>
+    </section>
+
+    <!-- Domain interior screen -->
+    <section id="screen-domain" class="screen screen-domain" hidden>
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-back-map" class="btn btn-ghost btn-sm">← Volver al bosque</button>
+          <h1 class="topbar-title" id="domain-title">Dominio</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="attempts-pill">Intentos: <strong id="attempts2">0</strong></span>
+        </div>
+      </header>
+
+      <div class="domain-layout">
+        <aside class="domain-sidebar">
+          <div class="sidebar-section">
+            <h3>Información del dominio</h3>
+            <div id="domain-info"></div>
+          </div>
+          <div class="sidebar-section">
+            <h3>Unidades Organizativas</h3>
+            <div id="ou-list" class="ou-list"></div>
+          </div>
+        </aside>
+
+        <main class="domain-main">
+          <div class="panel-header-inline">
+            <h2 id="objects-title">Objetos</h2>
+            <span class="badge" id="objects-count">0</span>
+          </div>
+          <div id="objects-grid" class="objects-grid"></div>
+        </main>
+
+        <aside class="detail-panel" id="detail-panel">
+          <div class="detail-empty" id="detail-empty">
             <div class="empty-icon">🔍</div>
-            <p>Haz clic en un dominio, Unidad Organizativa o grupo<br>para ver sus detalles.</p>
+            <p>Selecciona un objeto para ver sus detalles</p>
           </div>
-        </div>
-
-        <div class="action-bar" id="action-bar" style="display:none;">
-          <button id="btn-accuse" class="btn btn-danger">
-            🚨 Acusar este grupo
-          </button>
-          <p class="action-hint">Solo puedes acusar grupos. Elige con cuidado.</p>
-        </div>
-      </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer">
-      <span>SOR · SMR · UD2 Gestión de dominios</span>
-      <span id="selected-path"></span>
-    </footer>
-  </div>
-
-  <!-- Modal: Rules -->
-  <div class="modal" id="modal-rules">
-    <div class="modal-backdrop"></div>
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3>Reglas de ámbito de grupos en Active Directory</h3>
-        <button class="modal-close" data-close>&times;</button>
+          <div class="detail-body" id="detail-body" hidden></div>
+          <div class="detail-actions" id="detail-actions" hidden>
+            <button id="btn-mark" class="btn btn-danger">Marcar como error</button>
+            <p class="action-note">Solo marca algo si estás seguro. Cada intento cuenta.</p>
+          </div>
+        </aside>
       </div>
-      <div class="modal-body">
-        <table class="rules-table">
-          <thead>
-            <tr>
-              <th>Ámbito</th>
-              <th>Puede contener</th>
-              <th>Se puede usar en</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Global</strong></td>
-              <td>Usuarios y grupos <em>del mismo dominio</em></td>
-              <td>Cualquier dominio del bosque</td>
-            </tr>
-            <tr>
-              <td><strong>Universal</strong></td>
-              <td>Usuarios y grupos de <em>cualquier dominio</em> del bosque</td>
-              <td>Cualquier dominio del bosque</td>
-            </tr>
-            <tr>
-              <td><strong>Domain Local</strong></td>
-              <td>Usuarios y grupos de <em>cualquier dominio</em> del bosque</td>
-              <td><em>Solo</em> en su propio dominio</td>
-            </tr>
-          </tbody>
-        </table>
+    </section>
 
-        <h4>Anidamiento permitido (resumen)</h4>
-        <ul class="rules-list">
-          <li><strong>Global</strong> → puede anidar otros Global del mismo dominio y Universal.</li>
-          <li><strong>Universal</strong> → puede anidar Global y Universal de cualquier dominio.</li>
-          <li><strong>Domain Local</strong> → puede anidar Global, Universal y Domain Local del mismo dominio.</li>
-        </ul>
-
-        <p class="note">
-          <strong>Objetivo:</strong> Hay <em>un solo grupo</em> que incumple alguna de estas reglas.
-          El resto de la estructura es correcta.
-        </p>
+    <!-- Result modal -->
+    <div class="modal" id="modal-result">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="result-title">Resultado</h3>
+          <button class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="result-body"></div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-close>Continuar</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Modal: Result -->
-  <div class="modal" id="modal-result">
-    <div class="modal-backdrop"></div>
-    <div class="modal-content modal-result">
-      <div class="modal-header">
-        <h3 id="result-title">Resultado</h3>
-        <button class="modal-close" data-close>&times;</button>
-      </div>
-      <div class="modal-body" id="result-body"></div>
-      <div class="modal-footer">
-        <button class="btn btn-primary" data-close id="btn-continue">Continuar</button>
-      </div>
-    </div>
   </div>
 
   <script src="js/data.js"></script>
