@@ -1,0 +1,1 @@
+Restore instructions: go to commit c6bd284 and restore index.html from there, or re-download from https://raw.githubusercontent.com/Dario-cryptoduro/bosque-ad-minijuego/c6bd2848213669f25b298ac6d8b778ce10359eb7/index.html
