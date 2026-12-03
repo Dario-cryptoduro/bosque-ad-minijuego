@@ -147,10 +147,10 @@
 const ERROR_ID="g-gg-soporte-central";
 const TOTAL=18*60,HINT_PENALTY=90,MAX_HINTS=4;
 const HINTS=[
-"No todo lo que parece raro lo es. Revisa los ambitos de los grupos y de donde vienen sus miembros.",
-"Las notas tecnicas estan alineadas con lo de clase. El fallo no esta en una definicion generica.",
-"Fijate en grupos Global: que pueden contener y de que dominio pueden ser sus miembros.",
-"El error esta en un grupo de seguridad del dominio raiz, no en un Domain Local ni en un Universal."
+"Revisa con calma de que dominio es cada miembro de un grupo. A veces el detalle esta ahi.",
+"Las notas tecnicas del bosque estan bien: el fallo no es un texto teorico suelto.",
+"Compara el ambito de cada grupo con la procedencia de sus miembros. La regla tiene que cuadrar.",
+"El problema esta en un objeto de seguridad del dominio raiz, dentro de una UO de sistemas."
 ];
 const FOREST={domains:[
 {id:"dom-empresa",name:"empresa.local",isRoot:true,shortDesc:"Dominio raiz del bosque",
